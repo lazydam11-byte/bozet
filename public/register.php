@@ -2,6 +2,12 @@
 
 require __DIR__ . '/../config/database.php';
 
+session_start();
+
+if (!isset($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $errors = [];
 $success = '';
 
@@ -11,6 +17,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $confirmPassword = $_POST['confirm_password'] ?? '';
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (
+        !is_string($submittedToken) ||
+        !hash_equals($_SESSION['csrf_token'], $submittedToken)
+    ) {
+        http_response_code(403);
+        die('Permintaan ditolak. Token keamanan tidak valid. Silakan muat ulang halaman dan coba kembali.');
+    }
 
     // Validasi
     if ($name === '' || $email === '' || $password === '' || $confirmPassword === '') {
@@ -53,42 +68,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-?>
 
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register</title>
-</head>
-
-<body>
-    <h1>Register</h1>
-    <?php if ($success !== ''): ?>
-        <p><?= htmlspecialchars($success, ENT_QUOTES, 'UTF-8') ?></p>
-    <?php endif; ?>
-
-    <?php foreach ($errors as $error): ?>
-        <p><?= htmlspecialchars($error) ?></p>
-    <?php endforeach; ?>
-
-    <form method="post">
-        <label for="nama">Nama</label>
-        <input type="text" id="nama" name="name" maxlength="50" required>
-
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" maxlength="150" required>
-
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" minlength="8" required>
-
-        <label for="confirm_password">Konfirmasi Password</label>
-        <input type="password" id="confirm_password" name="confirm_password" minlength="8" required>
-
-        <button type="submit">Daftar</button>
-    </form>
-</body>
-
-</html>
+require __DIR__ . '/../views/register.view.php';
