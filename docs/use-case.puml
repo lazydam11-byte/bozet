@@ -1,0 +1,60 @@
+@startuml
+left to right direction
+actor Customer
+actor Admin
+actor "Waktu" as Waktu
+
+rectangle "BOZET STORE" {
+  usecase "Daftar akun" as Daftar
+  usecase "Login" as Login
+  usecase "Logout" as Logout
+  usecase "Lihat katalog dan detail produk" as Katalog
+  usecase "Filter produk" as Filter
+  usecase "Kelola keranjang" as Keranjang
+  usecase "Pilih varian" as Varian
+  usecase "Checkout" as Checkout
+  usecase "Bayar pesanan (penuh / DP)" as Bayar
+  usecase "Lunasi pre-order" as Lunas
+  usecase "Lihat status dan riwayat pesanan" as Riwayat
+  usecase "Konfirmasi pesanan diterima" as Terima
+
+  usecase "Kelola produk dan varian" as Produk
+  usecase "Kelola kategori dan koleksi" as Kategori
+  usecase "Kelola stok" as Stok
+  usecase "Atur kuota pre-order" as Kuota
+  usecase "Tandai produk pre-order jadi" as Jadi
+  usecase "Kelola status pesanan" as Status
+  usecase "Tentukan kompensasi" as Kompensasi
+
+  usecase "Hanguskan pesanan lewat batas" as Hangus
+  usecase "Selesaikan pesanan otomatis" as Auto
+}
+
+Customer --> Daftar
+Customer --> Login
+Customer --> Logout
+Customer --> Katalog
+Customer --> Keranjang
+Customer --> Checkout
+Customer --> Bayar
+Customer --> Lunas
+Customer --> Riwayat
+Customer --> Terima
+
+Admin --> Login
+Admin --> Logout
+Admin --> Produk
+Admin --> Kategori
+Admin --> Stok
+Admin --> Kuota
+Admin --> Jadi
+Admin --> Status
+Admin --> Kompensasi
+
+Waktu --> Hangus
+Waktu --> Auto
+
+Filter ..> Katalog : <<extend>>
+Varian ..> Keranjang : <<extend>>
+Checkout ..> Login : <<include>>
+@enduml
