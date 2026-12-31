@@ -1,0 +1,104 @@
+@startuml
+left to right direction
+hide circle
+
+entity users {
+  * id <<PK>>
+  --
+  name
+  email <<UNIQUE>>
+  password_hash
+  role : customer / admin
+  created_at
+}
+entity categories {
+  * id <<PK>>
+  --
+  name <<UNIQUE>>
+}
+entity collections {
+  * id <<PK>>
+  --
+  name <<UNIQUE>>
+}
+entity products {
+  * id <<PK>>
+  --
+  category_id <<FK>>
+  collection_id <<FK>>
+  name
+  description
+  sale_type : ready / preorder
+  preorder_quota : nullable
+  preorder_ready_at : nullable
+}
+entity product_variants {
+  * id <<PK>>
+  --
+  product_id <<FK>>
+  name : Default / Kobo / Zeta / M / L
+  price
+  stock
+}
+entity cart_items {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  variant_id <<FK>>
+  quantity
+}
+entity orders {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  order_type : ready / preorder
+  status
+  shipping_address
+  shipping_fee
+  total_amount
+  created_at
+  payment_due_at
+  settlement_due_at : nullable
+  shipped_at : nullable
+  estimated_days : nullable
+  completed_at : nullable
+}
+entity order_items {
+  * id <<PK>>
+  --
+  order_id <<FK>>
+  variant_id <<FK>>
+  quantity
+  unit_price
+}
+entity payments {
+  * id <<PK>>
+  --
+  order_id <<FK>>
+  payment_type : full / dp / pelunasan
+  amount
+  paid_at
+}
+entity compensations {
+  * id <<PK>>
+  --
+  order_item_id <<FK>>
+  variant_id <<FK>>
+  admin_id <<FK>>
+  note
+  created_at
+}
+
+users ||--o{ orders
+users ||--o{ cart_items
+users ||--o{ compensations
+categories ||--o{ products
+collections ||--o{ products
+products ||--|{ product_variants
+product_variants ||--o{ cart_items
+product_variants ||--o{ order_items
+product_variants ||--o{ compensations
+orders ||--|{ order_items
+orders ||--o{ payments
+order_items ||--o{ compensations
+@enduml
