@@ -11,7 +11,7 @@ if (!isset($_SESSION['csrf_token'])) {
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Ambil data
+    // Ambil dan validasi CSRF token
     $submittedToken = $_POST['csrf_token'] ?? '';
 
     if (
@@ -19,13 +19,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         !hash_equals($_SESSION['csrf_token'], $submittedToken)
     ) {
         http_response_code(403);
-        die('Permintaan ditolak. Token keamanan tidak valid. Silakan muat ulang halaman dan coba kembali.');
+        die('Permintaan ditolak. Token keamanan tidak valid.');
     }
 
+    // Ambil data login
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    // Validasi
+    // Validasi input
     if ($email === '' || $password === '') {
         $errors[] = 'Email dan password wajib diisi.';
     }
@@ -38,7 +39,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Format email tidak valid.';
     }
 
-    // Proses login
+    if (strlen($password) < 8) {
+        $errors[] = 'Password minimal 8 karakter.';
+    }
+
+    // Proses autentikasi
     if (empty($errors)) {
         $stmt = $pdo->prepare(
             'SELECT id, name, email, password_hash, role
@@ -60,8 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['email'] = $user['email'];
             $_SESSION['role'] = $user['role'];
 
-            // Redirect setelah login
-            header('Location: index.php');
+            // Redirect berdasarkan role
+            if ($user['role'] === 'admin') {
+                header('Location: /admin/index.php');
+                exit;
+            }
+
+            header('Location: /index.php');
             exit;
         } else {
             $errors[] = 'Email atau password salah.';
