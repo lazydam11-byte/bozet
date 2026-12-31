@@ -28,9 +28,13 @@ entity products {
   collection_id <<FK>>
   name
   description
+  image : nullable
   sale_type : ready / preorder
   preorder_quota : nullable
   preorder_ready_at : nullable
+  is_active
+  created_at
+  updated_at
 }
 entity product_variants {
   * id <<PK>>
